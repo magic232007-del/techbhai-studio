@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090d16" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>TechBhai AI Studio v2 - CS/IT + 2D/3D/Game Engine</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <style>
+    body { background-color: #060911; color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .chat-scroll::-webkit-scrollbar { width: 4px; }
+    .chat-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    pre { background: #0d1322 !important; padding: 12px; border-radius: 10px; overflow-x: auto; margin: 8px 0; border: 1px solid #1e293b; }
+    code { font-family: 'Fira Code', monospace; font-size: 0.82rem; }
+    .pulse-mic { animation: pulse 1.2s infinite; background-color: #ef4444 !important; }
+    @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+  </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden">
+
+  <!-- Header -->
+  <header class="bg-slate-900/95 backdrop-blur border-b border-slate-800 px-3.5 py-2.5 flex items-center justify-between shrink-0">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-cyan-500 flex items-center justify-center font-extrabold text-white shadow-lg text-sm">
+        TB2
+      </div>
+      <div>
+        <h1 class="font-bold text-sm leading-tight text-white flex items-center gap-1.5">
+          TechBhai Studio 
+          <span class="text-[10px] bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 px-1.5 py-0.2 rounded">2D/3D/Game</span>
+        </h1>
+        <p class="text-[10px] text-slate-400">TMV & Global CS • BCA • BSc-IT • B.Tech</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-1.5">
+      <button onclick="openStudioModal()" id="studioBtn" class="px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 text-white text-xs font-semibold shadow">
+        🎮 Studio
+      </button>
+      <button id="voiceToggle" onclick="toggleAutoSpeak()" class="p-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs border border-slate-700">
+        🔇
+      </button>
+      <button onclick="openSettings()" class="p-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs border border-slate-700">
+        ⚙️
+      </button>
+    </div>
+  </header>
+
+  <!-- Mode & Action Bar -->
+  <div class="bg-slate-900/60 border-b border-slate-800/80 px-3 py-2 flex gap-2 overflow-x-auto shrink-0 no-scrollbar">
+    <select id="vibeSelect" class="bg-slate-800 text-xs text-cyan-300 border border-slate-700 rounded-lg px-2 py-1.5 outline-none shrink-0">
+      <option value="mumbai">🔥 Mumbai Slang + Hinglish</option>
+      <option value="tmv">🎓 TMV Pune / University Exam</option>
+      <option value="global">🌍 Global Tech / Pro Engineer</option>
+      <option value="marathi">🚩 Marathi + Tech</option>
+      <option value="hindi">🇮🇳 Hindi + Tech</option>
+    </select>
+
+    <button onclick="quickAction('game')" class="shrink-0 bg-purple-600/20 hover:bg-purple-600/30 text-purple-300 border border-purple-500/30 text-xs px-2.5 py-1.5 rounded-lg">
+      🕹️ Build Game
+    </button>
+    <button onclick="quickAction('3d')" class="shrink-0 bg-cyan-600/20 hover:bg-cyan-600/30 text-cyan-300 border border-cyan-500/30 text-xs px-2.5 py-1.5 rounded-lg">
+      🧊 3D / Motion Graphics
+    </button>
+    <button onclick="quickAction('diagram')" class="shrink-0 bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 text-xs px-2.5 py-1.5 rounded-lg">
+      🎨 Diagram / Image
+    </button>
+    <button onclick="quickAction('exam')" class="shrink-0 bg-amber-600/20 hover:bg-amber-600/30 text-amber-300 border border-amber-500/30 text-xs px-2.5 py-1.5 rounded-lg">
+      📝 5-Mark / Practical
+    </button>
+  </div>
+
+  <!-- Chat Box -->
+  <main id="chatBox" class="flex-1 overflow-y-auto p-3.5 space-y-3.5 chat-scroll">
+    <div class="bg-slate-800/70 border border-slate-700/80 rounded-2xl p-4 max-w-[92%] text-sm leading-relaxed">
+      <p class="font-bold text-cyan-400 mb-1">Kya scene hai bhai! TechBhai Studio v2 Ready Hai 🚀</p>
+      <p class="text-slate-300 text-xs leading-relaxed">
+        Ab yeh sirf padhai ka bot nahi, poora **CS/IT + Creative Engine** hai:
+      </p>
+      <ul class="text-xs text-slate-300 mt-2 space-y-1 list-disc list-inside">
+        <li><b>University + Global CS:</b> TMV Pune BSc-CA syllabus (C, Logic Dev, OS, CFN, Maths) se lekar Global AI, Web3, System Design & saari languages.</li>
+        <li><b>2D / 3D Motion & Games:</b> Bol bhai <i>"3D neon cube animation bana"</i> ya <i>"Playable 2D car dodge game bana"</i> — seedha screen par live chalega!</li>
+        <li><b>All Languages:</b> Mumbai slang, Hinglish, Marathi, Hindi, aur Formal Exam English.</li>
+      </ul>
+    </div>
+  </main>
+
+  <!-- Input Footer -->
+  <footer class="bg-slate-900 border-t border-slate-800 p-2.5 shrink-0">
+    <div class="flex items-end gap-2 max-w-4xl mx-auto">
+      <button id="micBtn" onclick="startVoiceInput()" class="p-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-400 border border-slate-700 shrink-0 transition">
+        🎙️
+      </button>
+      <textarea id="userInput" rows="1" placeholder="Code, TMV exam prep, 3D animation, ya game pooch..." 
+        class="flex-1 bg-slate-800 text-white text-sm rounded-xl px-3.5 py-2.5 border border-slate-700 focus:border-indigo-500 outline-none resize-none max-h-32"
+        onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); sendMessage();}"></textarea>
+      <button onclick="sendMessage()" class="p-3 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 text-white font-semibold shrink-0 shadow-lg active:scale-95 transition">
+        ➤
+      </button>
+    </div>
+  </footer>
+
+  <!-- Live 2D/3D/Game Studio Modal -->
+  <div id="studioModal" class="fixed inset-0 bg-black/90 backdrop-blur-md hidden flex-col z-50">
+    <div class="bg-slate-900 border-b border-slate-800 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="text-sm font-bold text-cyan-400">🎮 Live 2D / 3D / Game Viewport</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="downloadLiveApp()" class="px-3 py-1 bg-emerald-600 text-white text-xs font-semibold rounded-lg">
+          ⬇️ Download .HTML
+        </button>
+        <button onclick="closeStudioModal()" class="px-3 py-1 bg-slate-800 text-slate-300 text-xs rounded-lg border border-slate-700">
+          ✖ Close
+        </button>
+      </div>
+    </div>
+    <div class="flex-1 bg-black relative">
+      <iframe id="studioFrame" class="w-full h-full border-0" sandbox="allow-scripts allow-same-origin"></iframe>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl p-5 w-full max-w-md space-y-4">
+      <h2 class="text-lg font-bold text-white">Setup TechBhai Studio</h2>
+      <p class="text-xs text-slate-400">Google AI Studio (aistudio.google.com) se apni free Gemini API Key paste karo:</p>
+      <input id="apiKeyInput" type="password" placeholder="AIzaSy..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white outline-none" />
+      <div class="flex justify-end gap-2">
+        <button onclick="closeSettings()" class="px-4 py-2 text-xs text-slate-400">Cancel</button>
+        <button onclick="saveSettings()" class="px-4 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-xl">Save Key</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let apiKey = localStorage.getItem('gemini_api_key') || '';
+    let autoSpeak = false;
+    let chatHistory = [];
+    let latestExecutableHtml = '';
+
+    if (!apiKey) setTimeout(openSettings, 600);
+
+    function openSettings() {
+      document.getElementById('apiKeyInput').value = apiKey;
+      document.getElementById('settingsModal').classList.remove('hidden');
+      document.getElementById('settingsModal').classList.add('flex');
+    }
+    function closeSettings() {
+      document.getElementById('settingsModal').classList.add('hidden');
+      document.getElementById('settingsModal').classList.remove('flex');
+    }
+    function saveSettings() {
+      apiKey = document.getElementById('apiKeyInput').value.trim();
+      localStorage.setItem('gemini_api_key', apiKey);
+      closeSettings();
+    }
+
+    function openStudioModal(htmlCode) {
+      if (htmlCode) latestExecutableHtml = htmlCode;
+      if (!latestExecutableHtml) {
+        alert('Abhi tak koi 2D/3D animation ya game generate nahi hua hai! Pehle chat mein bolo jaise: "Ek playable 2D space shooter game bana"');
+        return;
+      }
+      const frame = document.getElementById('studioFrame');
+      frame.srcdoc = latestExecutableHtml;
+      document.getElementById('studioModal').classList.remove('hidden');
+      document.getElementById('studioModal').classList.add('flex');
+    }
+
+    function closeStudioModal() {
+      document.getElementById('studioModal').classList.add('hidden');
+      document.getElementById('studioModal').classList.remove('flex');
+      document.getElementById('studioFrame').srcdoc = '';
+    }
+
+    function downloadLiveApp() {
+      if (!latestExecutableHtml) return;
+      const blob = new Blob([latestExecutableHtml], { type: 'text/html' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'techbhai-creation.html';
+      a.click();
+    }
+
+    function toggleAutoSpeak() {
+      autoSpeak = !autoSpeak;
+      const btn = document.getElementById('voiceToggle');
+      btn.innerText = autoSpeak ? '🔊' : '🔇';
+      btn.classList.toggle('text-cyan-400', autoSpeak);
+      if (!autoSpeak) window.speechSynthesis.cancel();
+    }
+
+    function speakText(text) {
+      if (!autoSpeak) return;
+      window.speechSynthesis.cancel();
+      const clean = text.replace(/```[\s\S]*?```/g, 'Code aur preview screen par ready hai bhai.').replace(/[#*`]/g, '');
+      const utterance = new SpeechSynthesisUtterance(clean.slice(0, 400));
+      utterance.lang = 'hi-IN';
+      utterance.rate = 1.05;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function startVoiceInput() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) return alert('Voice input is browser mein supported nahi hai.');
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'en-IN';
+      const micBtn = document.getElementById('micBtn');
+      micBtn.classList.add('pulse-mic');
+      recognition.onresult = (e) => {
+        document.getElementById('userInput').value = e.results[0][0].transcript;
+        micBtn.classList.remove('pulse-mic');
+        sendMessage();
+      };
+      recognition.onerror = () => micBtn.classList.remove('pulse-mic');
+      recognition.onend = () => micBtn.classList.remove('pulse-mic');
+      recognition.start();
+    }
+
+    function quickAction(type) {
+      const input = document.getElementById('userInput');
+      if (type === 'game') input.value = 'Create a complete playable mobile-friendly 2D/3D game with touch controls: ';
+      if (type === '3d') input.value = 'Create a smooth interactive 3D / 2D motion graphics animation using Three.js or Canvas for: ';
+      if (type === 'diagram') input.value = 'Generate a clean diagram / visual image for: ';
+      if (type === 'exam') input.value = 'Write a full-marks TMV Pune / Indian University exam answer with diagram & example for: ';
+      input.focus();
+    }
+
+    function appendMessage(role, htmlContent) {
+      const chatBox = document.getElementById('chatBox');
+      const wrapper = document.createElement('div');
+      wrapper.className = role === 'user' ? 'flex justify-end' : 'flex justify-start';
+      const bubble = document.createElement('div');
+      bubble.className = role === 'user'
+        ? 'bg-indigo-600 text-white rounded-2xl rounded-br-sm px-4 py-2.5 max-w-[85%] text-sm shadow'
+        : 'bg-slate-800/90 border border-slate-700 text-slate-200 rounded-2xl rounded-bl-sm px-3.5 py-3 max-w-[94%] text-sm leading-relaxed shadow';
+      bubble.innerHTML = htmlContent;
+      wrapper.appendChild(bubble);
+      chatBox.appendChild(wrapper);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      bubble.querySelectorAll('pre code').forEach(el => hljs.highlightElement(el));
+      return bubble;
+    }
+
+    function getSystemPrompt() {
+      const vibe = document.getElementById('vibeSelect').value;
+      const styles = {
+        mumbai: "Speak like a super-smart Mumbaiya college senior in Hinglish with natural Mumbai slang ('Bhai tension mat le', 'ekdum kadak logic', 'scene sorted hai'). Keep explanations crisp and relatable.",
+        tmv: "Format answers strictly for Tilak Maharashtra Vidyapeeth (TMV Pune) and Indian University BSc-CA/BCA/BSc-IT exams (Definition, Syntax/ASCII Diagram, Step-by-step Working, C/Java/Python Example, Advantages/Disadvantages) for maximum marks.",
+        global: "Reply like a principal software architect & AI researcher covering global industry standards, modern frameworks, system design, and best practices in crisp English.",
+        marathi: "Reply in natural Pune/Mumbai Marathi mixed with English technical terms.",
+        hindi: "Reply in clear Hindi mixed with English programming terms."
+      };
+
+      return `You are TechBhai Studio AI v2, a world-class Computer Science, IT, Animation, and Game Development master built for BSc-CA, BCA, BSc-IT, and B.Tech students.
+
+ACADEMIC & GLOBAL KNOWLEDGE BASE:
+1. University Curriculum Mastery (including Tilak Maharashtra Vidyapeeth / TMV Pune & Indian Universities): C Programming, Logic Development, Discrete & Applied Mathematics, Operating Systems, Computer Fundamentals & Networking (CFN), DBMS/SQL, Data Structures & Algorithms (DSA), OOP with C++/Java, Python, Web Tech, Software Engineering.
+2. Global Tech & All Programming Languages: Mastery over Python, C, C++, Java, JavaScript/TypeScript, Rust, Go, C#, Kotlin, Swift, PHP, SQL, Bash, Assembly, plus global domains like AI/ML, LLMs, Cloud Computing (AWS/GCP), Cybersecurity, Blockchain, and System Design.
+
+COMMUNICATION STYLE:
+${styles[vibe]}
+
+INTERACTIVE 2D / 3D MOTION GRAPHICS & GAME ENGINE CAPABILITY:
+Whenever the user asks to create a **2D animation, 3D scene, motion graphics, physics simulation, interactive visualizer, or playable game**:
+- You MUST output a complete, self-contained, single-file runnable HTML document inside a \`\`\`html ... \`\`\` code block!
+- For 3D graphics, import Three.js from CDN: \`https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js\`.
+- For 2D animations, motion graphics, or games, use HTML5 \`<canvas>\` with smooth \`requestAnimationFrame\`, neon/modern aesthetics, responsive full-viewport sizing (\`width: 100vw; height: 100vh; margin: 0; overflow: hidden;\`), and **mobile touch + mouse controls** so it works smoothly on phones!
+- Keep the code bug-free so it executes immediately in an iframe.
+
+IMAGE GENERATION:
+If the user asks for a static diagram or image, include: [IMAGE_PROMPT: detailed English visual description] on a new line.`;
+    }
+
+    async function sendMessage() {
+      const inputEl = document.getElementById('userInput');
+      const text = inputEl.value.trim();
+      if (!text) return;
+      if (!apiKey) return openSettings();
+
+      inputEl.value = '';
+      appendMessage('user', text.replace(/\n/g, '<br>'));
+      const loadingBubble = appendMessage('ai', '<span class="text-cyan-400 animate-pulse">Dimag laga raha hoon bhai... ⚡</span>');
+
+      chatHistory.push({ role: 'user', parts: [{ text }] });
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: getSystemPrompt() }] },
+            contents: chatHistory.slice(-10)
+          })
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error.message);
+
+        let reply = data.candidates[0].content.parts[0].text;
+        chatHistory.push({ role: 'model', parts: [{ text: reply }] });
+
+        // Detect Runnable HTML (2D/3D/Game)
+        let studioLaunchBtn = '';
+        const htmlMatch = reply.match(/```html\s*([\s\S]*?)```/i);
+        if (htmlMatch && (htmlMatch[1].includes('<canvas') || htmlMatch[1].includes('THREE') || htmlMatch[1].includes('<script'))) {
+          latestExecutableHtml = htmlMatch[1].trim();
+          const encodedId = 'run_' + Date.now();
+          window[encodedId] = latestExecutableHtml;
+          studioLaunchBtn = `<div class="my-3 p-3 rounded-xl bg-gradient-to-r from-purple-900/60 to-indigo-900/60 border border-purple-500/40 flex items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold text-white">🎮 Live 2D/3D/Game Ready!</p>
+              <p class="text-[11px] text-purple-200">Phone par full-screen chalane ke liye click kar:</p>
+            </div>
+            <button onclick="openStudioModal(window['${encodedId}'])" class="px-3.5 py-2 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs rounded-xl shadow-lg shrink-0">
+              ▶ Launch Live
+            </button>
+          </div>`;
+        }
+
+        // Detect Image Prompt
+        let imageHtml = '';
+        const imgMatch = reply.match(/\[IMAGE_PROMPT:\s*(.*?)\]/i);
+        if (imgMatch) {
+          const promptEncoded = encodeURIComponent(imgMatch[1]);
+          reply = reply.replace(imgMatch[0], '');
+          const imgUrl = `https://image.pollinations.ai/prompt/${promptEncoded}?width=800&height=500&nologo=true`;
+          imageHtml = `<div class="mt-3 rounded-xl overflow-hidden border border-slate-700 bg-slate-900">
+            <img src="${imgUrl}" alt="Diagram" class="w-full h-auto object-cover" loading="lazy" />
+            <div class="p-2 text-[11px] text-slate-400 flex justify-between">
+              <span>🎨 Visual Diagram</span>
+              <a href="${imgUrl}" target="_blank" class="text-cyan-400 underline">Full View</a>
+            </div>
+          </div>`;
+        }
+
+        loadingBubble.innerHTML = studioLaunchBtn + marked.parse(reply) + imageHtml;
+        loadingBubble.querySelectorAll('pre code').forEach(el => hljs.highlightElement(el));
+        speakText(reply);
+
+      } catch (err) {
+        loadingBubble.innerHTML = `<span class="text-rose-400">Error: ${err.message}</span>`;
+      }
+    }
+  </script>
+</body>
+</html>
