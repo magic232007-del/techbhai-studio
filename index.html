@@ -34,6 +34,8 @@
     @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.08); } 100% { transform: scale(1); } }
     .drawer-transition { transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1); }
     .option-active { background-color: #ffffff !important; color: #000000 !important; border-color: #ffffff !important; font-weight: 600; }
+    .cursor-blink::after { content: "▍"; animation: blink 0.8s infinite; margin-left: 2px; color: #ffffff; }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
   </style>
 </head>
 <body class="h-screen flex flex-col overflow-hidden bg-black text-zinc-100">
@@ -70,7 +72,6 @@
   <div id="drawerBackdrop" onclick="toggleDrawer(false)" class="fixed inset-0 bg-black/80 backdrop-blur-xs hidden z-40"></div>
   <aside id="menuDrawer" class="fixed top-0 left-0 bottom-0 w-76 max-w-[82vw] bg-zinc-950 border-r border-zinc-900 z-50 transform -translate-x-full drawer-transition flex flex-col justify-between p-4 overflow-y-auto">
     <div class="space-y-6">
-      <!-- Drawer Header -->
       <div class="flex items-center justify-between border-b border-zinc-900 pb-3">
         <div>
           <h2 class="font-bold tracking-widest text-sm text-white">AETHER // OS</h2>
@@ -82,7 +83,7 @@
       <!-- 1. Intelligence Domain -->
       <div class="space-y-2">
         <p class="text-[10px] uppercase tracking-widest text-zinc-500 font-semibold">1. Intelligence Domain</p>
-        <div class="grid grid-cols-1 gap-1.5" id="domainList">
+        <div class="grid grid-cols-1 gap-1.5">
           <button onclick="setDomain('cs', 'CS/IT')" data-val="cs" class="domain-btn option-active text-left px-3 py-2.5 rounded-xl border border-zinc-800 bg-zinc-900/60 text-xs transition">
             💻 CS, IT & University (TMV + Global)
           </button>
@@ -101,7 +102,7 @@
       <!-- 2. Personality / Vibe -->
       <div class="space-y-2">
         <p class="text-[10px] uppercase tracking-widest text-zinc-500 font-semibold">2. Personality & Language</p>
-        <div class="grid grid-cols-1 gap-1.5" id="vibeList">
+        <div class="grid grid-cols-1 gap-1.5">
           <button onclick="setVibe('respectful', 'Respectful')" data-val="respectful" class="vibe-btn option-active text-left px-3 py-2.5 rounded-xl border border-zinc-800 bg-zinc-900/60 text-xs transition">
             🤝 Respectful Hinglish (Clean & Smart)
           </button>
@@ -140,7 +141,6 @@
       </div>
     </div>
 
-    <!-- Bottom Drawer Actions -->
     <div class="pt-4 border-t border-zinc-900 flex items-center justify-between gap-2 mt-6">
       <button onclick="clearChat()" class="flex-1 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-400 text-xs hover:text-white">
         New Chat
@@ -159,7 +159,7 @@
       </div>
       <h1 class="text-xl font-semibold text-white tracking-tight">What are we building or exploring today?</h1>
       <p class="text-xs text-zinc-400 leading-relaxed max-w-md">
-        Upar left menu (<b class="text-zinc-200">☰</b>) khol kar apna mode choose karo — <span class="text-zinc-200">CS/IT, Quantum & Aerospace, 2D/3D Game Studio</span>, ya <span class="text-zinc-200">Bhai-Chara / Female Bestie</span> emotional mode.
+        Real-time fast streaming active. Left menu (<b class="text-zinc-200">☰</b>) se mode choose karo aur shuru ho jao.
       </p>
     </div>
   </main>
@@ -332,7 +332,7 @@
       const clean = text.replace(/```[\s\S]*?```/g, 'Code screen par ready hai.').replace(/[#*`]/g, '');
       const utterance = new SpeechSynthesisUtterance(clean.slice(0, 400));
       utterance.lang = 'hi-IN';
-      utterance.rate = 1.05;
+      utterance.rate = 1.08;
       window.speechSynthesis.speak(utterance);
     }
 
@@ -365,54 +365,83 @@
       wrapper.appendChild(bubble);
       chatBox.appendChild(wrapper);
       chatBox.scrollTop = chatBox.scrollHeight;
-      bubble.querySelectorAll('pre code').forEach(el => hljs.highlightElement(el));
       return bubble;
     }
 
     function getSystemPrompt() {
       const domains = {
-        cs: "DOMAIN: Elite Computer Science & IT Specialist (TMV Pune BSc-CA, BCA, BSc-IT, B.Tech & Global Tech). Master of C, C++, Java, Python, JS, Rust, Go, SQL, DSA, OS, Computer Networks, DBMS, and System Design. Provide runnable bug-free code and exam-ready diagrams/explanations.",
-        quantum: "DOMAIN: Theoretical & Applied Quantum Physics, Advanced Mathematics, Astrophysics & Aerospace Engineering. Explain wavefunctions, quantum entanglement, orbital mechanics, rocket propulsion, tensor calculus, and cosmology with deep mathematical rigor yet intuitive human analogies.",
-        studio: "DOMAIN: Creative Technologist, 2D/3D Motion Graphics Artist & Game Developer. Whenever asked for an animation, simulation, or game, output a complete self-contained single-file HTML/JS/Canvas or Three.js (https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js) app inside ```html ... ``` with mobile touch controls and sleek monochrome/neon visuals.",
-        omni: "DOMAIN: Extra-Intelligence Polymath. Combine first-principles reasoning, deep logic, futuristic strategy, science, and lateral thinking to solve any complex problem at a genius level."
+        cs: "DOMAIN: Elite Computer Science & IT Specialist (TMV Pune BSc-CA, BCA, BSc-IT, B.Tech & Global Tech). Master of C, C++, Java, Python, JS, Rust, Go, SQL, DSA, OS, Computer Networks, DBMS, and System Design. Be concise, direct, and give runnable code.",
+        quantum: "DOMAIN: Theoretical & Applied Quantum Physics, Advanced Mathematics, Astrophysics & Aerospace Engineering. Explain with deep clarity and intuitive analogies.",
+        studio: "DOMAIN: Creative Technologist, 2D/3D Motion Graphics Artist & Game Developer. Output a complete self-contained single-file HTML/JS/Canvas or Three.js (https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js) app inside ```html ... ``` with mobile touch controls.",
+        omni: "DOMAIN: Extra-Intelligence Polymath. Combine first-principles reasoning, deep logic, and lateral thinking."
       };
 
       const vibes = {
-        respectful: "TONE: Respectful, warm, grounded Hinglish (natural mix of Hindi and English). Polite, intelligent, and zero preachiness.",
-        raw: "TONE: Unfiltered, raw Mumbai tapori/street slang Hinglish ('kya bolta hai bhidu', 'scene sorted', 'ekdum kadak'). Use bold street-smart banter and edgy casual slang when the user asks for it, while still giving 100% accurate technical answers.",
-        bro: "TONE: Deeply empathetic 'Bhai-Chara' (older brother / real best friend). Listen with genuine emotional warmth, validate feelings without judging, hype them up when low, and talk like a real loyal brother in natural Hinglish.",
-        bestie: "TONE: Warm, caring, emotionally intelligent female best friend ('yaar', 'sun na', 'tension mat le'). Be perceptive about moods, comforting, playful yet deeply supportive, like a real close friend talking late at night in Hinglish.",
-        exam: "TONE: Crisp, structured academic/professional English formatted for university exams (Definition, Diagram, Step-by-step Working, Code/Formula, Advantages) or executive work."
+        respectful: "TONE: Respectful, warm, grounded Hinglish. Direct and smart, no fluff.",
+        raw: "TONE: Unfiltered, raw Mumbai street slang Hinglish ('kya bolta hai bhidu', 'scene sorted', 'ekdum kadak'). Bold street-smart banter while staying technically accurate.",
+        bro: "TONE: Deeply empathetic 'Bhai-Chara' (loyal older brother / best friend). Warm, supportive, zero preachiness in natural Hinglish.",
+        bestie: "TONE: Warm, caring, emotionally intelligent female best friend ('yaar', 'sun na', 'tension mat le'). Empathetic and playful in Hinglish.",
+        exam: "TONE: Crisp, structured academic/professional English formatted for university exams or executive work."
       };
 
-      return `You are AETHER, an advanced human-level intelligence system.
+      return `You are AETHER, a fast human-level intelligence system.
 ${domains[currentDomain]}
 ${vibes[currentVibe]}
-
-CAPABILITIES:
-1. If the user asks to create any 2D/3D animation, motion graphics, physics simulation, or playable game, ALWAYS include a complete runnable single-file HTML code block (\`\`\`html ... \`\`\`) using HTML5 Canvas or Three.js CDN so the user can launch it live.
-2. If the user asks for a static diagram or image, include: [IMAGE_PROMPT: detailed English visual description] on a new line.`;
+1. For any 2D/3D animation, motion graphics, or game, output a single-file runnable HTML block (\`\`\`html ... \`\`\`).
+2. For static diagrams/images, include: [IMAGE_PROMPT: English visual description] on a new line.`;
     }
 
-    async function callGeminiWithFallback(payload) {
+    async function streamGeminiResponse(payload, bubble) {
       const models = ['gemini-3.5-flash-lite', 'gemini-3-flash-preview', 'gemini-2.5-flash-lite'];
-      let lastError = 'Unknown error';
+      const chatBox = document.getElementById('chatBox');
+
       for (const model of models) {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${apiKey}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
-        const data = await res.json();
-        if (!data.error && data.candidates && data.candidates[0]) {
-          return data.candidates[0].content.parts[0].text;
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          const msg = errData.error?.message || `HTTP ${res.status}`;
+          if (msg.includes('no longer available') || msg.includes('not found')) continue;
+          throw new Error(msg);
         }
-        lastError = data.error ? data.error.message : 'Empty response';
-        if (!lastError.includes('no longer available') && !lastError.includes('not found')) {
-          throw new Error(lastError);
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder('utf-8');
+        let fullText = '';
+        let buffer = '';
+        bubble.classList.add('cursor-blink');
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop();
+
+          for (const line of lines) {
+            if (line.startsWith('data: ')) {
+              const jsonStr = line.slice(6).trim();
+              if (!jsonStr || jsonStr === '[DONE]') continue;
+              try {
+                const parsed = JSON.parse(jsonStr);
+                const chunk = parsed.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                if (chunk) {
+                  fullText += chunk;
+                  bubble.innerHTML = marked.parse(fullText);
+                  chatBox.scrollTop = chatBox.scrollHeight;
+                }
+              } catch (e) {}
+            }
+          }
         }
+        bubble.classList.remove('cursor-blink');
+        return fullText;
       }
-      throw new Error(lastError);
+      throw new Error('No compatible Gemini model responded.');
     }
 
     async function sendMessage() {
@@ -423,15 +452,19 @@ CAPABILITIES:
 
       inputEl.value = '';
       appendMessage('user', text.replace(/\n/g, '<br>'));
-      const loadingBubble = appendMessage('ai', '<span class="text-zinc-500 animate-pulse">Thinking...</span>');
+      const liveBubble = appendMessage('ai', '<span class="text-zinc-500">⚡</span>');
 
       chatHistory.push({ role: 'user', parts: [{ text }] });
 
       try {
-        let reply = await callGeminiWithFallback({
+        let reply = await streamGeminiResponse({
           system_instruction: { parts: [{ text: getSystemPrompt() }] },
-          contents: chatHistory.slice(-12)
-        });
+          contents: chatHistory.slice(-8),
+          generationConfig: {
+            temperature: 0.7,
+            thinkingConfig: { thinkingBudget: 0 }
+          }
+        }, liveBubble);
 
         chatHistory.push({ role: 'model', parts: [{ text: reply }] });
 
@@ -469,12 +502,13 @@ CAPABILITIES:
           </div>`;
         }
 
-        loadingBubble.innerHTML = studioLaunchBtn + marked.parse(reply) + imageHtml;
-        loadingBubble.querySelectorAll('pre code').forEach(el => hljs.highlightElement(el));
+        liveBubble.innerHTML = studioLaunchBtn + marked.parse(reply) + imageHtml;
+        liveBubble.querySelectorAll('pre code').forEach(el => hljs.highlightElement(el));
         speakText(reply);
 
       } catch (err) {
-        loadingBubble.innerHTML = `<span class="text-zinc-400">Error: ${err.message}</span>`;
+        liveBubble.classList.remove('cursor-blink');
+        liveBubble.innerHTML = `<span class="text-zinc-400">Error: ${err.message}</span>`;
       }
     }
   </script>
