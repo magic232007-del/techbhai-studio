@@ -202,7 +202,7 @@
     <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-5 w-full max-w-md space-y-4">
       <h2 class="text-base font-bold text-white">AETHER API Configuration</h2>
       <p class="text-xs text-zinc-400">Google AI Studio (aistudio.google.com) se apni free Gemini API Key paste karo:</p>
-      <input id="apiKeyInput" type="password" placeholder="AIzaSy..." class="w-full bg-black border border-zinc-800 focus:border-white rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+      <input id="apiKeyInput" type="password" placeholder="AIzaSy... / AQ..." class="w-full bg-black border border-zinc-800 focus:border-white rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
       <div class="flex justify-end gap-2">
         <button onclick="closeSettings()" class="px-4 py-2 text-xs text-zinc-400">Cancel</button>
         <button onclick="saveSettings()" class="px-4 py-2 bg-white text-black text-xs font-bold rounded-xl">Save Key</button>
@@ -394,6 +394,27 @@ CAPABILITIES:
 2. If the user asks for a static diagram or image, include: [IMAGE_PROMPT: detailed English visual description] on a new line.`;
     }
 
+    async function callGeminiWithFallback(payload) {
+      const models = ['gemini-3.5-flash-lite', 'gemini-3-flash-preview', 'gemini-2.5-flash-lite'];
+      let lastError = 'Unknown error';
+      for (const model of models) {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!data.error && data.candidates && data.candidates[0]) {
+          return data.candidates[0].content.parts[0].text;
+        }
+        lastError = data.error ? data.error.message : 'Empty response';
+        if (!lastError.includes('no longer available') && !lastError.includes('not found')) {
+          throw new Error(lastError);
+        }
+      }
+      throw new Error(lastError);
+    }
+
     async function sendMessage() {
       const inputEl = document.getElementById('userInput');
       const text = inputEl.value.trim();
@@ -407,18 +428,11 @@ CAPABILITIES:
       chatHistory.push({ role: 'user', parts: [{ text }] });
 
       try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            system_instruction: { parts: [{ text: getSystemPrompt() }] },
-            contents: chatHistory.slice(-12)
-          })
+        let reply = await callGeminiWithFallback({
+          system_instruction: { parts: [{ text: getSystemPrompt() }] },
+          contents: chatHistory.slice(-12)
         });
-        const data = await res.json();
-        if (data.error) throw new Error(data.error.message);
 
-        let reply = data.candidates[0].content.parts[0].text;
         chatHistory.push({ role: 'model', parts: [{ text: reply }] });
 
         // Live 2D/3D/Game Launcher
