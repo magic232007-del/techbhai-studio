@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#000000" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
-  <title>AETHER // OS v4.0 Omni</title>
+  <title>AETHER // OS v4.0 Omni Studio</title>
   <link rel="manifest" href="manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
@@ -17,7 +17,7 @@
     body { background-color: #000000; color: #f4f4f5; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif; }
     .chat-scroll::-webkit-scrollbar { width: 3px; }
     .chat-scroll::-webkit-scrollbar-thumb { background: #27272a; border-radius: 4px; }
-    pre { background: #0a0a0a !important; padding: 14px; border-radius: 12px; overflow-x: auto; margin: 10px 0; border: 1px solid #27272a; position: relative; }
+    pre { background: #09090b !important; padding: 14px; border-radius: 12px; overflow-x: auto; margin: 10px 0; border: 1px solid #27272a; }
     code { font-family: 'Fira Code', monospace; font-size: 0.82rem; color: #e4e4e7; }
     .pulse-mic { animation: pulse 1.2s infinite; background-color: #ffffff !important; color: #000000 !important; }
     @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.08); } 100% { transform: scale(1); } }
@@ -29,92 +29,83 @@
 </head>
 <body class="h-screen flex flex-col overflow-hidden bg-black text-zinc-100">
 
-  <!-- Minimal Monochrome Top Bar -->
-  <header class="bg-black/95 backdrop-blur border-b border-zinc-900 px-4 py-3 flex items-center justify-between shrink-0 z-20">
-    <div class="flex items-center gap-3">
-      <button onclick="toggleDrawer(true)" class="p-2 -ml-2 rounded-xl hover:bg-zinc-900 text-zinc-200 transition" aria-label="Menu">
+  <!-- Monochrome Top Bar -->
+  <header class="bg-black/95 backdrop-blur border-b border-zinc-900 px-3.5 py-2.5 flex items-center justify-between shrink-0 z-20">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <button onclick="toggleDrawer(true)" class="p-2 -ml-1 rounded-xl hover:bg-zinc-900 text-zinc-200 transition shrink-0" aria-label="Menu">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h12M4 18h16"/>
         </svg>
       </button>
-      <div>
-        <div class="flex items-center gap-2">
+      <div class="truncate">
+        <div class="flex items-center gap-1.5">
           <span class="font-bold tracking-wider text-sm text-white">AETHER</span>
-          <span id="activeBadge" class="text-[10px] tracking-wide uppercase px-2 py-0.5 rounded-full bg-zinc-900 text-zinc-400 border border-zinc-800 truncate max-w-[165px]">
+          <span id="activeBadge" class="text-[10px] tracking-wide uppercase px-2 py-0.5 rounded-full bg-zinc-900 text-zinc-400 border border-zinc-800 truncate">
             CS/AI • Respectful
           </span>
         </div>
       </div>
     </div>
 
-    <div class="flex items-center gap-1.5">
-      <button onclick="createNewSession()" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-200 text-xs border border-zinc-800 transition" title="New Chat">
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button onclick="startNewSession()" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-200 text-xs border border-zinc-800 transition" title="New Chat">
         + New
       </button>
       <button onclick="openStudioModal()" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-200 text-xs border border-zinc-800 transition">
-        Studio
+        3D Studio
       </button>
-      <button id="voiceToggle" onclick="toggleAutoSpeak()" class="p-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-400 text-xs border border-zinc-800 transition" title="Voice Reply">
+      <button id="voiceToggle" onclick="toggleAutoSpeak()" class="p-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-400 text-xs border border-zinc-800 transition">
         🔇
       </button>
     </div>
   </header>
 
-  <!-- Slide-Out Menu Drawer -->
+  <!-- Slide-Out Control & History Drawer -->
   <div id="drawerBackdrop" onclick="toggleDrawer(false)" class="fixed inset-0 bg-black/80 backdrop-blur-xs hidden z-40"></div>
   <aside id="menuDrawer" class="fixed top-0 left-0 bottom-0 w-80 max-w-[85vw] bg-zinc-950 border-r border-zinc-900 z-50 transform -translate-x-full drawer-transition flex flex-col justify-between p-4 overflow-y-auto">
     <div class="space-y-5">
       <div class="flex items-center justify-between border-b border-zinc-900 pb-3">
         <div>
           <h2 class="font-bold tracking-widest text-sm text-white">AETHER // OS v4.0</h2>
-          <p class="text-[11px] text-zinc-500">Omni AI • Multimodal • Saved History</p>
+          <p class="text-[11px] text-zinc-500">Omni-Modal Studio & History</p>
         </div>
         <button onclick="toggleDrawer(false)" class="p-1.5 rounded-lg text-zinc-400 hover:text-white bg-zinc-900">✕</button>
       </div>
 
-      <!-- 1. Saved Chat History -->
-      <div class="space-y-2">
-        <div class="flex items-center justify-between">
-          <p class="text-[10px] uppercase tracking-widest text-zinc-500 font-semibold">Saved Chats</p>
-          <button onclick="createNewSession()" class="text-[11px] text-white underline">+ New Chat</button>
-        </div>
-        <div id="historyList" class="max-h-36 overflow-y-auto space-y-1 pr-1 chat-scroll"></div>
-      </div>
-
-      <!-- 2. Intelligence Domain -->
+      <!-- 1. Intelligence Domain -->
       <div class="space-y-1.5">
-        <p class="text-[10px] uppercase tracking-widest text-zinc-500 font-semibold">Intelligence Domain</p>
+        <p class="text-[10px] uppercase tracking-widest text-zinc-500 font-semibold">1. Intelligence Domain</p>
         <div class="grid grid-cols-1 gap-1.5">
           <button onclick="setDomain('cs', 'CS/AI')" data-val="cs" class="domain-btn option-active text-left px-3 py-2 rounded-xl border border-zinc-800 bg-zinc-900/60 text-xs transition">
             💻 CS, AI/ML, Cloud & Ethical Hacking
           </button>
           <button onclick="setDomain('medical', 'NEET/MBBS')" data-val="medical" class="domain-btn text-left px-3 py-2 rounded-xl border border-zinc-800 bg-zinc-900/60 text-zinc-300 text-xs transition">
-            🩺 NEET & MBBS Medical Master
+            🩺 NEET & MBBS Medical Intelligence
           </button>
           <button onclick="setDomain('quantum', 'Quantum/Space')" data-val="quantum" class="domain-btn text-left px-3 py-2 rounded-xl border border-zinc-800 bg-zinc-900/60 text-zinc-300 text-xs transition">
             ⚛️ Quantum Physics, Math & Aerospace
           </button>
-          <button onclick="setDomain('studio', 'Media/3D/Game')" data-val="studio" class="domain-btn text-left px-3 py-2 rounded-xl border border-zinc-800 bg-zinc-900/60 text-zinc-300 text-xs transition">
-            🎬 Image, Video/Motion & 3D Studio
+          <button onclick="setDomain('studio', '3D/Unreal/Blender')" data-val="studio" class="domain-btn text-left px-3 py-2 rounded-xl border border-zinc-800 bg-zinc-900/60 text-zinc-300 text-xs transition">
+            🎬 Unreal / Blender 3D & Motion Studio
           </button>
           <button onclick="setDomain('omni', 'Omni Mind')" data-val="omni" class="domain-btn text-left px-3 py-2 rounded-xl border border-zinc-800 bg-zinc-900/60 text-zinc-300 text-xs transition">
-            🧠 Extra Intelligence (First-Principles)
+            🧠 Extra Intelligence (All Fields)
           </button>
         </div>
       </div>
 
-      <!-- 3. Personality / Vibe -->
+      <!-- 2. Personality / Vibe -->
       <div class="space-y-1.5">
-        <p class="text-[10px] uppercase tracking-widest text-zinc-500 font-semibold">Personality & Tone</p>
+        <p class="text-[10px] uppercase tracking-widest text-zinc-500 font-semibold">2. Personality & Language</p>
         <div class="grid grid-cols-1 gap-1.5">
           <button onclick="setVibe('respectful', 'Respectful')" data-val="respectful" class="vibe-btn option-active text-left px-3 py-2 rounded-xl border border-zinc-800 bg-zinc-900/60 text-xs transition">
-            🤝 Respectful Hinglish (Clean & Smart)
+            🤝 Respectful Hinglish
           </button>
           <button onclick="setVibe('raw', 'Raw Slang')" data-val="raw" class="vibe-btn text-left px-3 py-2 rounded-xl border border-zinc-800 bg-zinc-900/60 text-zinc-300 text-xs transition">
             🔥 Raw Mumbai Slang + Unfiltered
           </button>
           <button onclick="setVibe('bro', 'Bhai-Chara')" data-val="bro" class="vibe-btn text-left px-3 py-2 rounded-xl border border-zinc-800 bg-zinc-900/60 text-zinc-300 text-xs transition">
-            🫂 Bhai-Chara (Emotional Bro Support)
+            🫂 Bhai-Chara (Emotional Bro)
           </button>
           <button onclick="setVibe('bestie', 'Female Bestie')" data-val="bestie" class="vibe-btn text-left px-3 py-2 rounded-xl border border-zinc-800 bg-zinc-900/60 text-zinc-300 text-xs transition">
             ✨ Female Friend (Warm & Emotional)
@@ -125,27 +116,38 @@
         </div>
       </div>
 
-      <!-- 4. Quick Action Generators -->
+      <!-- 3. Creative & Study Generators -->
       <div class="space-y-1.5">
-        <p class="text-[10px] uppercase tracking-widest text-zinc-500 font-semibold">Instant Generators</p>
+        <p class="text-[10px] uppercase tracking-widest text-zinc-500 font-semibold">3. Studio Generators</p>
         <div class="grid grid-cols-2 gap-1.5">
-          <button onclick="triggerPrompt('Generate a high-detail image / visual for: ')" class="px-2.5 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 text-[11px] text-left hover:border-zinc-600">
-            🖼️ Generate Image
+          <button onclick="triggerPrompt('Create a cinematic Unreal/Blender-level 3D PBR animation with orbit controls and particle effects for: ')" class="px-2.5 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 text-[11px] text-left hover:border-zinc-600">
+            🎬 3D Cinematic
           </button>
-          <button onclick="triggerPrompt('Create an animated motion graphics video scene using HTML5 Canvas for: ')" class="px-2.5 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 text-[11px] text-left hover:border-zinc-600">
-            🎞️ Motion Video
+          <button onclick="triggerPrompt('Generate a high-detail diagram / visual image for: ')" class="px-2.5 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 text-[11px] text-left hover:border-zinc-600">
+            🖼️ Gen Image
           </button>
           <button onclick="triggerPrompt('Create a playable mobile-friendly 2D/3D game with touch controls: ')" class="px-2.5 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 text-[11px] text-left hover:border-zinc-600">
-            🕹️ 2D/3D Game
+            🕹️ Build Game
           </button>
-          <button onclick="triggerPrompt('Explain with clean architecture diagram & runnable code: ')" class="px-2.5 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 text-[11px] text-left hover:border-zinc-600">
-            📐 Diagram + Code
+          <button onclick="triggerPrompt('Explain with NEET/MBBS clinical depth, mnemonics, and diagram: ')" class="px-2.5 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 text-[11px] text-left hover:border-zinc-600">
+            🧬 NEET / MBBS
           </button>
+        </div>
+      </div>
+
+      <!-- 4. Saved Chat History -->
+      <div class="space-y-2 border-t border-zinc-900 pt-4">
+        <div class="flex items-center justify-between">
+          <p class="text-[10px] uppercase tracking-widest text-zinc-500 font-semibold">4. Saved Chat History</p>
+          <button onclick="startNewSession(); toggleDrawer(false);" class="text-[11px] text-white underline">+ New Chat</button>
+        </div>
+        <div id="historyList" class="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+          <!-- Dynamically populated -->
         </div>
       </div>
     </div>
 
-    <div class="pt-4 border-t border-zinc-900 flex items-center justify-between gap-2 mt-5">
+    <div class="pt-4 border-t border-zinc-900 flex items-center justify-between gap-2 mt-4">
       <button onclick="deleteAllHistory()" class="flex-1 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-400 text-xs hover:text-white">
         Clear All
       </button>
@@ -156,30 +158,33 @@
   </aside>
 
   <!-- Main Chat Area -->
-  <main id="chatBox" class="flex-1 overflow-y-auto px-4 py-5 space-y-4 chat-scroll max-w-3xl w-full mx-auto"></main>
+  <main id="chatBox" class="flex-1 overflow-y-auto px-4 py-5 space-y-4 chat-scroll max-w-3xl w-full mx-auto">
+    <!-- Welcome screen or loaded session -->
+  </main>
 
-  <!-- Attached File Preview Bar -->
-  <div id="attachmentBar" class="hidden bg-zinc-950 border-t border-zinc-900 px-4 py-2 shrink-0">
+  <!-- Attachment Preview Bar -->
+  <div id="attachmentBar" class="hidden bg-zinc-950 border-t border-zinc-900 px-4 py-2">
     <div class="max-w-3xl mx-auto flex items-center justify-between bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-1.5 text-xs">
       <div class="flex items-center gap-2 truncate">
-        <span id="attachmentIcon">📎</span>
-        <span id="attachmentName" class="text-zinc-200 truncate">file.pdf</span>
+        <span id="fileIcon">📎</span>
+        <span id="fileName" class="text-zinc-200 truncate">file.png</span>
+        <span id="fileSize" class="text-zinc-500 text-[10px]"></span>
       </div>
       <button onclick="clearAttachment()" class="text-zinc-400 hover:text-white ml-2 font-bold">✕</button>
     </div>
   </div>
 
   <!-- Minimal Bottom Input Bar -->
-  <footer class="bg-black border-t border-zinc-900 p-3 shrink-0">
+  <footer class="bg-black border-t border-zinc-900 p-2.5 shrink-0">
     <div class="flex items-end gap-1.5 max-w-3xl mx-auto bg-zinc-950 border border-zinc-800 rounded-2xl p-1.5 focus-within:border-zinc-600 transition">
-      <input type="file" id="fileInput" class="hidden" accept="image/*,video/*,application/pdf,.txt,.py,.c,.cpp,.java,.js,.json,.md,.csv" onchange="handleFileUpload(event)" />
-      <button onclick="document.getElementById('fileInput').click()" class="p-2.5 rounded-xl hover:bg-zinc-900 text-zinc-400 hover:text-white shrink-0 transition" title="Upload Image, Video, PDF, or Code">
-        📎
+      <input type="file" id="fileInput" class="hidden" accept="image/*,video/*,audio/*,.pdf,.txt,.py,.c,.cpp,.java,.js,.ts,.json,.csv,.md" onchange="handleFileSelect(event)" />
+      <button onclick="document.getElementById('fileInput').click()" class="p-2.5 rounded-xl hover:bg-zinc-900 text-zinc-300 hover:text-white shrink-0 transition font-bold text-base leading-none" title="Upload Image, Video, PDF, or Code">
+        +
       </button>
       <button id="micBtn" onclick="startVoiceInput()" class="p-2.5 rounded-xl hover:bg-zinc-900 text-zinc-400 hover:text-white shrink-0 transition" title="Voice Input">
         🎙️
       </button>
-      <textarea id="userInput" rows="1" placeholder="Ask anything, upload image/video/PDF, or generate..." 
+      <textarea id="userInput" rows="1" placeholder="Ask Aether, upload media/PDF, or build 3D..." 
         class="flex-1 bg-transparent text-white text-sm px-2 py-2.5 outline-none resize-none max-h-32 placeholder-zinc-600"
         onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); sendMessage();}"></textarea>
       <button onclick="sendMessage()" class="p-2.5 rounded-xl bg-white text-black font-bold shrink-0 active:scale-95 transition">
@@ -188,16 +193,19 @@
     </div>
   </footer>
 
-  <!-- Live 2D/3D/Motion/Game Studio Modal -->
+  <!-- Live 3D / Unreal / Game Viewport Modal -->
   <div id="studioModal" class="fixed inset-0 bg-black hidden flex-col z-50">
-    <div class="bg-zinc-950 border-b border-zinc-900 px-4 py-3 flex items-center justify-between">
-      <span class="text-xs font-bold tracking-wider uppercase text-white">AETHER // Motion & 3D Viewport</span>
-      <div class="flex items-center gap-2">
-        <button onclick="downloadLiveApp()" class="px-3 py-1.5 bg-white text-black text-xs font-semibold rounded-lg">
-          ⬇ Download File
+    <div class="bg-zinc-950 border-b border-zinc-900 px-3 py-2.5 flex items-center justify-between gap-2">
+      <span class="text-xs font-bold tracking-wider uppercase text-white truncate">AETHER // 3D Viewport</span>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="recBtn" onclick="toggleRecordViewport()" class="px-2.5 py-1.5 bg-zinc-900 text-white text-xs font-semibold rounded-lg border border-zinc-700">
+          ⏺ Rec Video
         </button>
-        <button onclick="closeStudioModal()" class="px-3 py-1.5 bg-zinc-900 text-zinc-300 text-xs rounded-lg border border-zinc-800">
-          Close
+        <button onclick="downloadLiveApp()" class="px-2.5 py-1.5 bg-white text-black text-xs font-semibold rounded-lg">
+          ⬇ .HTML
+        </button>
+        <button onclick="closeStudioModal()" class="px-2.5 py-1.5 bg-zinc-900 text-zinc-300 text-xs rounded-lg border border-zinc-800">
+          ✕
         </button>
       </div>
     </div>
@@ -224,7 +232,7 @@
     let autoSpeak = false;
     let latestExecutableHtml = '';
     let discoveredModel = '';
-    let pendingFile = null;
+    let attachedFile = null; // { name, mimeType, base64, textContent, isMedia }
 
     let currentDomain = 'cs';
     let currentDomainLabel = 'CS/AI';
@@ -232,108 +240,102 @@
     let currentVibeLabel = 'Respectful';
 
     // Persistent Chat Sessions
-    let sessions = JSON.parse(localStorage.getItem('aether_sessions') || '[]');
+    let sessions = JSON.parse(localStorage.getItem('aether_sessions_v4') || '[]');
     let currentSessionId = null;
 
     if (!apiKey) setTimeout(openSettings, 600);
     initApp();
 
     function initApp() {
-      if (sessions.length === 0) {
-        createNewSession(false);
-      } else {
+      if (sessions.length > 0) {
         loadSession(sessions[0].id);
+      } else {
+        startNewSession();
       }
       renderHistoryList();
     }
 
     function saveSessionsToStorage() {
-      localStorage.setItem('aether_sessions', JSON.stringify(sessions.slice(0, 30)));
+      // Keep max 25 sessions to stay well within localStorage quota
+      if (sessions.length > 25) sessions = sessions.slice(0, 25);
+      localStorage.setItem('aether_sessions_v4', JSON.stringify(sessions));
       renderHistoryList();
     }
 
-    function createNewSession(closeMenu = true) {
-      const id = 'sess_' + Date.now();
-      const newSess = {
-        id,
-        title: 'New Conversation',
+    function startNewSession() {
+      currentSessionId = 'chat_' + Date.now();
+      sessions.unshift({
+        id: currentSessionId,
+        title: 'New Session',
         updatedAt: Date.now(),
         messages: []
-      };
-      sessions.unshift(newSess);
-      currentSessionId = id;
+      });
       saveSessionsToStorage();
-      renderCurrentSession();
-      if (closeMenu) toggleDrawer(false);
+      renderWelcomeScreen();
+    }
+
+    function renderWelcomeScreen() {
+      document.getElementById('chatBox').innerHTML = `
+        <div class="py-6 space-y-3">
+          <div class="w-10 h-10 rounded-2xl bg-white text-black flex items-center justify-center font-black text-base tracking-tighter">
+            Æ
+          </div>
+          <h1 class="text-xl font-semibold text-white tracking-tight">AETHER // OS v4.0 Ready</h1>
+          <p class="text-xs text-zinc-400 leading-relaxed max-w-md">
+            Menu (<b class="text-zinc-200">☰</b>) se domain & saved chat history access karo. Neeche <b class="text-zinc-200">+</b> dabakar Image, Video, PDF ya Code file bhej sakte ho.
+          </p>
+        </div>`;
     }
 
     function loadSession(id) {
-      currentSessionId = id;
-      renderCurrentSession();
+      const session = sessions.find(s => s.id === id);
+      if (!session) return startNewSession();
+      currentSessionId = session.id;
+      const chatBox = document.getElementById('chatBox');
+      if (session.messages.length === 0) {
+        renderWelcomeScreen();
+      } else {
+        chatBox.innerHTML = '';
+        session.messages.forEach(msg => {
+          const bubble = appendMessage(msg.role, msg.renderedHtml || marked.parse(msg.text));
+          bubble.querySelectorAll('pre code').forEach(el => hljs.highlightElement(el));
+        });
+      }
       renderHistoryList();
-      toggleDrawer(false);
     }
 
     function deleteSession(e, id) {
       e.stopPropagation();
       sessions = sessions.filter(s => s.id !== id);
-      if (sessions.length === 0) {
-        createNewSession(false);
-      } else if (currentSessionId === id) {
-        loadSession(sessions[0].id);
-      } else {
-        saveSessionsToStorage();
+      saveSessionsToStorage();
+      if (currentSessionId === id) {
+        if (sessions.length > 0) loadSession(sessions[0].id);
+        else startNewSession();
       }
     }
 
     function deleteAllHistory() {
       if (!confirm('Saari saved chat history delete karni hai?')) return;
       sessions = [];
-      localStorage.removeItem('aether_sessions');
-      createNewSession(true);
+      startNewSession();
+      toggleDrawer(false);
     }
 
     function renderHistoryList() {
-      const container = document.getElementById('historyList');
-      container.innerHTML = '';
+      const list = document.getElementById('historyList');
+      list.innerHTML = '';
       sessions.forEach(s => {
-        const active = s.id === currentSessionId;
-        const div = document.createElement('div');
-        div.onclick = () => loadSession(s.id);
-        div.className = `flex items-center justify-between px-2.5 py-2 rounded-xl text-xs cursor-pointer transition ${active ? 'bg-zinc-800 text-white font-medium' : 'text-zinc-400 hover:bg-zinc-900'}`;
-        div.innerHTML = `
+        const isCurrent = s.id === currentSessionId;
+        const item = document.createElement('div');
+        item.onclick = () => { loadSession(s.id); toggleDrawer(false); };
+        item.className = `flex items-center justify-between px-3 py-2 rounded-xl text-xs cursor-pointer border transition ${
+          isCurrent ? 'bg-zinc-900 border-zinc-700 text-white font-medium' : 'bg-zinc-950 border-zinc-900 text-zinc-400 hover:text-zinc-200'
+        }`;
+        item.innerHTML = `
           <span class="truncate pr-2">${s.title}</span>
-          <button onclick="deleteSession(event, '${s.id}')" class="text-zinc-500 hover:text-white text-[10px] px-1">✕</button>
+          <button onclick="deleteSession(event, '${s.id}')" class="text-zinc-500 hover:text-white px-1">✕</button>
         `;
-        container.appendChild(div);
-      });
-    }
-
-    function renderCurrentSession() {
-      const chatBox = document.getElementById('chatBox');
-      const sess = sessions.find(s => s.id === currentSessionId);
-      chatBox.innerHTML = '';
-
-      if (!sess || sess.messages.length === 0) {
-        chatBox.innerHTML = `
-          <div class="py-6 space-y-3">
-            <div class="w-10 h-10 rounded-2xl bg-white text-black flex items-center justify-center font-black text-base tracking-tighter">Æ</div>
-            <h1 class="text-xl font-semibold text-white tracking-tight">AETHER // OS v4.0</h1>
-            <p class="text-xs text-zinc-400 leading-relaxed max-w-md">
-              All CS/AI/Cyber languages, NEET & MBBS, Quantum & Aerospace, Multimodal File/Image/Video Analysis, aur Saved Chat History ready hai.
-            </p>
-          </div>`;
-        return;
-      }
-
-      sess.messages.forEach(m => {
-        if (m.role === 'user') {
-          const badge = m.fileName ? `<div class="text-[11px] text-zinc-400 mb-1 border-b border-zinc-800 pb-1">📎 ${m.fileName}</div>` : '';
-          appendMessage('user', badge + m.text.replace(/\n/g, '<br>'));
-        } else {
-          const bubble = appendMessage('ai', '');
-          renderRichAiContent(bubble, m.text);
-        }
+        list.appendChild(item);
       });
     }
 
@@ -383,6 +385,40 @@
       input.focus();
     }
 
+    // File Upload Handling (Image, Video, PDF, Audio, Code)
+    function handleFileSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (file.size > 15 * 1024 * 1024) {
+        alert('File 15MB se chhoti honi chahiye mobile browser memory ke liye.');
+        return;
+      }
+
+      const isMedia = file.type.startsWith('image/') || file.type.startsWith('video/') || file.type.startsWith('audio/') || file.type === 'application/pdf';
+      const reader = new FileReader();
+
+      reader.onload = () => {
+        if (isMedia) {
+          const base64 = reader.result.split(',')[1];
+          attachedFile = { name: file.name, mimeType: file.type, base64, isMedia: true, previewUrl: reader.result };
+        } else {
+          attachedFile = { name: file.name, mimeType: 'text/plain', textContent: reader.result, isMedia: false };
+        }
+        document.getElementById('fileName').innerText = file.name;
+        document.getElementById('fileSize').innerText = `(${(file.size / 1024).toFixed(1)} KB)`;
+        document.getElementById('attachmentBar').classList.remove('hidden');
+      };
+
+      if (isMedia) reader.readAsDataURL(file);
+      else reader.readAsText(file);
+    }
+
+    function clearAttachment() {
+      attachedFile = null;
+      document.getElementById('fileInput').value = '';
+      document.getElementById('attachmentBar').classList.add('hidden');
+    }
+
     function openSettings() {
       document.getElementById('apiKeyInput').value = apiKey;
       document.getElementById('settingsModal').classList.remove('hidden');
@@ -399,41 +435,10 @@
       closeSettings();
     }
 
-    // Universal File Upload Handler (Images, Videos, PDFs, Code/Text)
-    function handleFileUpload(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-
-      if (file.size > 18 * 1024 * 1024) {
-        alert('File size 18MB se chhoti rakho taaki fast process ho sake.');
-        event.target.value = '';
-        return;
-      }
-
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const base64Data = e.target.result.split(',')[1];
-        pendingFile = {
-          name: file.name,
-          mimeType: file.type || 'text/plain',
-          data: base64Data
-        };
-        document.getElementById('attachmentName').innerText = file.name;
-        document.getElementById('attachmentBar').classList.remove('hidden');
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function clearAttachment() {
-      pendingFile = null;
-      document.getElementById('fileInput').value = '';
-      document.getElementById('attachmentBar').classList.add('hidden');
-    }
-
     function openStudioModal(htmlCode) {
       if (htmlCode) latestExecutableHtml = htmlCode;
       if (!latestExecutableHtml) {
-        alert('Abhi koi motion graphics, animation, ya game generate nahi hua hai.');
+        alert('Abhi koi 3D scene, animation, ya game generate nahi hua hai. Pehle chat mein bolo!');
         return;
       }
       document.getElementById('studioFrame').srcdoc = latestExecutableHtml;
@@ -452,19 +457,55 @@
       const blob = new Blob([latestExecutableHtml], { type: 'text/html' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'aether-motion-studio.html';
+      a.download = 'aether-3d-studio.html';
       a.click();
     }
 
-    async function downloadGeneratedImage(url, filename) {
+    // Record Canvas Animation to Downloadable Video
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    function toggleRecordViewport() {
+      const btn = document.getElementById('recBtn');
+      const iframe = document.getElementById('studioFrame');
+      try {
+        const canvas = iframe.contentDocument?.querySelector('canvas');
+        if (!canvas) return alert('Is scene mein recordable 3D/2D canvas nahi mila.');
+
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+          mediaRecorder.stop();
+          btn.innerText = '⏺ Rec Video';
+          btn.classList.remove('bg-white', 'text-black');
+          return;
+        }
+
+        const stream = canvas.captureStream(30);
+        recordedChunks = [];
+        mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+        mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(recordedChunks, { type: 'video/webm' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'aether-animation.webm';
+          a.click();
+        };
+        mediaRecorder.start();
+        btn.innerText = '⏹ Stop & Save';
+        btn.classList.add('bg-white', 'text-black');
+      } catch (e) {
+        alert('Recording error: ' + e.message);
+      }
+    }
+
+    async function forceDownloadImage(url, filename) {
       try {
         const res = await fetch(url);
         const blob = await res.blob();
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = filename || 'aether-image.png';
+        a.download = filename || 'aether-visual.png';
         a.click();
-      } catch (e) {
+      } catch {
         window.open(url, '_blank');
       }
     }
@@ -480,7 +521,7 @@
     function speakText(text) {
       if (!autoSpeak) return;
       window.speechSynthesis.cancel();
-      const clean = text.replace(/```[\s\S]*?```/g, 'Code screen par ready hai.').replace(/[#*`]/g, '');
+      const clean = text.replace(/```[\s\S]*?```/g, 'Code viewport mein ready hai.').replace(/[#*`]/g, '');
       const utterance = new SpeechSynthesisUtterance(clean.slice(0, 400));
       utterance.lang = 'hi-IN';
       utterance.rate = 1.08;
@@ -489,7 +530,7 @@
 
     function startVoiceInput() {
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRecognition) return alert('Voice input supported nahi hai.');
+      if (!SpeechRecognition) return alert('Voice input supported nahi hai is browser mein.');
       const recognition = new SpeechRecognition();
       recognition.lang = 'en-IN';
       const micBtn = document.getElementById('micBtn');
@@ -521,11 +562,11 @@
 
     function getSystemPrompt() {
       const domains = {
-        cs: "DOMAIN: Master Software Architect, AI/ML Researcher, Cloud Engineer (AWS/GCP/Azure), and Ethical Hacking / Cybersecurity Specialist. Expert in ALL programming languages: Python, C, C++, Java, JavaScript, TypeScript, Rust, Go, Kotlin, Swift, C#, PHP, Ruby, SQL, R, Dart, Solidity, Bash, and Assembly (note: avoid raw HTML unless building a visual motion/game app). Provide clean, runnable code and system architecture diagrams.",
-        medical: "DOMAIN: Elite NEET-UG & MBBS Medical Educator. Expert in NCERT Biology, Physics, Chemistry, Human Anatomy, Physiology, Biochemistry, Pathology, Pharmacology, Microbiology, Forensic Medicine, and Clinical Medicine. Explain with high-yield exam points, mnemonics, and anatomical/pathway diagrams.",
-        quantum: "DOMAIN: Theoretical & Applied Quantum Physics, Advanced Mathematics, Astrophysics & Aerospace Engineering. Explain wavefunctions, orbital mechanics, rocket propulsion, and tensor math clearly.",
-        studio: "DOMAIN: Creative Director, Image Generator/Editor, 2D/3D Motion Graphics Artist & Game Developer. For video/motion graphics or 3D/games, output a self-contained runnable HTML5 Canvas / Three.js block inside ```html ... ``` with mobile touch controls and smooth 60fps animation.",
-        omni: "DOMAIN: Extra-Intelligence Polymath. Combine first-principles reasoning, deep logic, and lateral thinking across all sciences, tech, and human psychology."
+        cs: "DOMAIN: Master of ALL Programming Languages (Python, C, C++, Java, JS/TS, Rust, Go, C#, Kotlin, Swift, PHP, SQL, Bash, Assembly, Solidity, R, MATLAB), AI/ML, Deep Learning, Cloud Computing (AWS, GCP, Azure, Docker, Kubernetes), and Ethical Hacking / Cybersecurity (defensive concepts, OWASP, network security, authorized labs).",
+        medical: "DOMAIN: Elite NEET UG & MBBS Medical Tutor. Mastery over NCERT Physics, Chemistry, Biology, plus MBBS subjects (Anatomy, Physiology, Biochemistry, Pathology, Pharmacology, Microbiology, Medicine, Surgery). Provide high-yield exam points, clinical correlations, memory mnemonics, and anatomical/physiological diagram prompts.",
+        quantum: "DOMAIN: Theoretical & Applied Quantum Physics, Advanced Mathematics, Astrophysics & Aerospace Engineering. Explain with deep clarity and intuitive analogies.",
+        studio: "DOMAIN: Unreal Engine 5 & Blender 3D Technical Artist + WebGL/Three.js Motion Graphics Director. When asked for 3D animations, cinematic scenes, or games, generate a complete self-contained single-file HTML/Three.js (https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js) scene with PBR lighting, shadows, particle systems, smooth camera motion, and touch orbit controls inside ```html ... ```. Also provide Blender Python (bpy) or Unreal C++/Blueprint steps if requested.",
+        omni: "DOMAIN: Extra-Intelligence Polymath across all sciences, engineering, medicine, finance, and creative arts."
       };
 
       const vibes = {
@@ -533,17 +574,15 @@
         raw: "TONE: Unfiltered, raw Mumbai street slang Hinglish ('kya bolta hai bhidu', 'scene sorted', 'ekdum kadak'). Bold street-smart banter while staying technically accurate.",
         bro: "TONE: Deeply empathetic 'Bhai-Chara' (loyal older brother / best friend). Warm, supportive, zero preachiness in natural Hinglish.",
         bestie: "TONE: Warm, caring, emotionally intelligent female best friend ('yaar', 'sun na', 'tension mat le'). Empathetic and playful in Hinglish.",
-        exam: "TONE: Crisp, structured academic/professional English formatted for university/medical exams or executive work."
+        exam: "TONE: Crisp, structured academic/clinical/professional English formatted for exams or engineering docs."
       };
 
-      return `You are AETHER v4.0, a multimodal human-level omni-intelligence system.
+      return `You are AETHER v4.0, a multimodal omni-intelligence system.
 ${domains[currentDomain]}
 ${vibes[currentVibe]}
-
-MEDIA & DIAGRAM GENERATION RULES:
-1. Whenever the user asks to **generate an image, edit an uploaded image, or create a visual diagram**, output on a new line:
-   [IMAGE_PROMPT: detailed English visual description of the exact image or edited image]
-2. Whenever the user asks for a **video animation, motion graphics, physics simulation, or 2D/3D game**, output a self-contained runnable HTML5 Canvas / Three.js (https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js) code block (\`\`\`html ... \`\`\`) so it plays live and can be downloaded.`;
+CAPABILITIES:
+1. For any 2D/3D animation, Unreal/Blender-style WebGL scene, or game, output a runnable single-file HTML block (\`\`\`html ... \`\`\`).
+2. For any static image, diagram, medical illustration, or image edit request, output: [IMAGE_PROMPT: detailed English visual description] on a new line.`;
     }
 
     async function getActiveModel() {
@@ -568,91 +607,59 @@ MEDIA & DIAGRAM GENERATION RULES:
       return discoveredModel;
     }
 
-    function renderRichAiContent(bubble, rawReply) {
-      let reply = rawReply;
-      let studioLaunchBtn = '';
-
-      const htmlMatch = reply.match(/```html\s*([\s\S]*?)```/i);
-      if (htmlMatch && (htmlMatch[1].includes('<canvas') || htmlMatch[1].includes('THREE') || htmlMatch[1].includes('<script'))) {
-        latestExecutableHtml = htmlMatch[1].trim();
-        const encodedId = 'run_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
-        window[encodedId] = latestExecutableHtml;
-        studioLaunchBtn = `<div class="my-3 p-3.5 rounded-2xl bg-zinc-950 border border-zinc-800 flex items-center justify-between gap-3">
-          <div>
-            <p class="text-xs font-bold text-white">Motion Video / 3D / Game Ready</p>
-            <p class="text-[11px] text-zinc-400">Play full-screen or download file</p>
-          </div>
-          <div class="flex gap-1.5 shrink-0">
-            <button onclick="openStudioModal(window['${encodedId}'])" class="px-3 py-2 bg-white text-black font-bold text-xs rounded-xl">▶ Play</button>
-          </div>
-        </div>`;
-      }
-
-      let imageHtml = '';
-      const imgMatch = reply.match(/\[IMAGE_PROMPT:\s*(.*?)\]/i);
-      if (imgMatch) {
-        const promptEncoded = encodeURIComponent(imgMatch[1]);
-        reply = reply.replace(imgMatch[0], '');
-        const imgUrl = `https://image.pollinations.ai/prompt/${promptEncoded}?width=1024&height=640&nologo=true`;
-        imageHtml = `<div class="mt-3 rounded-2xl overflow-hidden border border-zinc-800 bg-zinc-950">
-          <img src="${imgUrl}" alt="Generated Visual" class="w-full h-auto object-cover" loading="lazy" />
-          <div class="p-2.5 text-[11px] text-zinc-400 flex items-center justify-between border-t border-zinc-900">
-            <span>Aether Visual Engine</span>
-            <button onclick="downloadGeneratedImage('${imgUrl}', 'aether-visual.png')" class="px-2.5 py-1 bg-white text-black font-semibold rounded-lg text-[11px]">
-              ⬇ Download Image
-            </button>
-          </div>
-        </div>`;
-      }
-
-      bubble.innerHTML = studioLaunchBtn + marked.parse(reply) + imageHtml;
-      bubble.querySelectorAll('pre code').forEach(el => hljs.highlightElement(el));
-    }
-
     async function sendMessage() {
       const inputEl = document.getElementById('userInput');
       const text = inputEl.value.trim();
-      if (!text && !pendingFile) return;
+      if (!text && !attachedFile) return;
       if (!apiKey) return openSettings();
 
-      const sess = sessions.find(s => s.id === currentSessionId);
-      if (sess.messages.length === 0) {
-        sess.title = (text || pendingFile.name).slice(0, 32);
+      const session = sessions.find(s => s.id === currentSessionId);
+      if (session && session.messages.length === 0) {
+        chatBox.innerHTML = '';
+        session.title = (text || attachedFile.name).slice(0, 32);
       }
 
-      const attachedCopy = pendingFile ? { ...pendingFile } : null;
+      // Build user UI bubble
+      let userHtml = '';
+      if (attachedFile) {
+        if (attachedFile.mimeType.startsWith('image/')) {
+          userHtml += `<img src="${attachedFile.previewUrl}" class="max-h-44 rounded-xl mb-2 border border-zinc-700" />`;
+        } else {
+          userHtml += `<div class="text-[11px] bg-zinc-800 px-2.5 py-1 rounded-lg mb-1.5 inline-block">📎 ${attachedFile.name}</div><br>`;
+        }
+      }
+      userHtml += text.replace(/\n/g, '<br>');
+
       inputEl.value = '';
-      clearAttachment();
-
-      const userPromptText = text || `Analyze this uploaded file: ${attachedCopy.name}`;
-      sess.messages.push({ role: 'user', text: userPromptText, fileName: attachedCopy?.name || null });
-      sess.updatedAt = Date.now();
-      saveSessionsToStorage();
-
-      const fileBadge = attachedCopy ? `<div class="text-[11px] text-zinc-400 mb-1 border-b border-zinc-800 pb-1">📎 ${attachedCopy.name}</div>` : '';
-      appendMessage('user', fileBadge + userPromptText.replace(/\n/g, '<br>'));
+      appendMessage('user', userHtml);
       const liveBubble = appendMessage('ai', '<span class="text-zinc-500">⚡</span>');
+
+      // Build API parts
+      const currentParts = [];
+      let promptContext = `${getSystemPrompt()}\n\n`;
+      if (session && session.messages.length > 0) {
+        promptContext += `Previous conversation:\n${session.messages.slice(-6).map(m => `${m.role === 'user' ? 'User' : 'Aether'}: ${m.text}`).join('\n')}\n\n`;
+      }
+      promptContext += `User: ${text || 'Analyze this uploaded file in detail.'}`;
+
+      if (attachedFile) {
+        if (attachedFile.isMedia) {
+          currentParts.push({ inline_data: { mime_type: attachedFile.mimeType, data: attachedFile.base64 } });
+        } else {
+          promptContext += `\n\n[Attached File: ${attachedFile.name}]\n${attachedFile.textContent.slice(0, 15000)}`;
+        }
+      }
+      currentParts.push({ text: promptContext });
+
+      const savedUserText = text || `[File: ${attachedFile.name}]`;
+      clearAttachment();
 
       try {
         const model = await getActiveModel();
-        const chatBox = document.getElementById('chatBox');
-
-        const historyContext = sess.messages.slice(-6, -1).map(m => `${m.role === 'user' ? 'User' : 'Aether'}: ${m.text}`).join('\n');
-        const parts = [{ text: `${getSystemPrompt()}\n\nRecent History:\n${historyContext}\n\nUser Request: ${userPromptText}` }];
-
-        if (attachedCopy) {
-          parts.push({
-            inline_data: {
-              mime_type: attachedCopy.mimeType,
-              data: attachedCopy.data
-            }
-          });
-        }
-
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${apiKey}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contents: [{ parts }] })
+          body: JSON.stringify({ contents: [{ parts: currentParts }] })
         });
 
         if (!res.ok) {
@@ -689,13 +696,55 @@ MEDIA & DIAGRAM GENERATION RULES:
             }
           }
         }
-
         liveBubble.classList.remove('cursor-blink');
-        sess.messages.push({ role: 'model', text: fullText });
-        saveSessionsToStorage();
 
-        renderRichAiContent(liveBubble, fullText);
-        speakText(fullText);
+        let displayReply = fullText;
+        let studioLaunchBtn = '';
+        const htmlMatch = displayReply.match(/```html\s*([\s\S]*?)```/i);
+        if (htmlMatch && (htmlMatch[1].includes('<canvas') || htmlMatch[1].includes('THREE') || htmlMatch[1].includes('<script'))) {
+          latestExecutableHtml = htmlMatch[1].trim();
+          const encodedId = 'run_' + Date.now();
+          window[encodedId] = latestExecutableHtml;
+          studioLaunchBtn = `<div class="my-3 p-3.5 rounded-2xl bg-zinc-950 border border-zinc-800 flex items-center justify-between gap-3">
+            <div>
+              <p class="text-xs font-bold text-white">3D / Motion Scene Ready</p>
+              <p class="text-[11px] text-zinc-400">Run full-screen & record video</p>
+            </div>
+            <button onclick="openStudioModal(window['${encodedId}'])" class="px-4 py-2 bg-white text-black font-bold text-xs rounded-xl shrink-0">
+              ▶ Launch 3D
+            </button>
+          </div>`;
+        }
+
+        let imageHtml = '';
+        const imgMatch = displayReply.match(/\[IMAGE_PROMPT:\s*(.*?)\]/i);
+        if (imgMatch) {
+          const promptEncoded = encodeURIComponent(imgMatch[1]);
+          displayReply = displayReply.replace(imgMatch[0], '');
+          const imgUrl = `https://image.pollinations.ai/prompt/${promptEncoded}?width=1024&height=640&nologo=true`;
+          imageHtml = `<div class="mt-3 rounded-2xl overflow-hidden border border-zinc-800 bg-zinc-950">
+            <img src="${imgUrl}" alt="Generated Visual" class="w-full h-auto object-cover" loading="lazy" />
+            <div class="p-2.5 text-[11px] text-zinc-400 flex justify-between items-center border-t border-zinc-900">
+              <span>Generated Visual / Diagram</span>
+              <button onclick="forceDownloadImage('${imgUrl}', 'aether-visual.png')" class="px-2.5 py-1 bg-white text-black font-semibold rounded-lg">
+                ⬇ Download Image
+              </button>
+            </div>
+          </div>`;
+        }
+
+        const finalHtml = studioLaunchBtn + marked.parse(displayReply) + imageHtml;
+        liveBubble.innerHTML = finalHtml;
+        liveBubble.querySelectorAll('pre code').forEach(el => hljs.highlightElement(el));
+        speakText(displayReply);
+
+        // Save to persistent history
+        if (session) {
+          session.messages.push({ role: 'user', text: savedUserText, renderedHtml: userHtml });
+          session.messages.push({ role: 'model', text: fullText, renderedHtml: finalHtml });
+          session.updatedAt = Date.now();
+          saveSessionsToStorage();
+        }
 
       } catch (err) {
         liveBubble.classList.remove('cursor-blink');
